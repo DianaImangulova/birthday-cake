@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Please, Enjoy The Cake!</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #FFE5F1 0%, #FFCCE5 50%, #FFB3E6 100%);
+            font-family: 'Georgia', serif;
+        }
+
+        .cake-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .cake-svg {
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.15));
+        }
+
+        .cake-slice {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            stroke: #8B4513;
+            stroke-width: 2;
+        }
+
+        .cake-slice:hover {
+            filter: brightness(1.1);
+            stroke-width: 3;
+            transform: scale(1.02);
+            transform-origin: center;
+        }
+
+        .cake-slice.available {
+            fill: #FFF8DC;
+        }
+
+        .cake-slice.taken {
+            fill: #D2B48C;
+            pointer-events: none;
+        }
+
+
+
+        .message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            padding: 25px 45px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            color: #d63384;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s ease;
+            z-index: 1000;
+            border: 3px solid #ffc0cb;
+        }
+
+        .message.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+
+        .title {
+            text-align: center;
+            color: #8B4513;
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
+            font-family: 'Georgia', serif;
+        }
+
+        .remaining-count {
+            text-align: center;
+            color: #6f4e37;
+            font-size: 18px;
+            margin-top: 25px;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 15px 25px;
+            border-radius: 25px;
+            display: inline-block;
+            border: 2px solid #FFB3E6;
+        }
+    </style>
+</head>
+<body>
+    <div class="title">🎂 Please, Enjoy The Cake! 🎂</div>
+    
+    <div class="cake-container">
+        <!-- SVG Cake -->
+        <svg width="350" height="350" class="cake-svg">
+            <defs>
+                <!-- Simple cherry -->
+                <g id="cherry">
+                    <circle r="8" fill="#FF4444" stroke="#CC0000" stroke-width="1"/>
+                    <circle r="3" fill="#FF8888" cx="-2" cy="-2"/>
+                </g>
+            </defs>
+            
+            <!-- Cake base circle -->
+            <circle cx="175" cy="175" r="140" fill="#FFF8DC" 
+                    stroke="#D4A574" stroke-width="4"/>
+            
+            <!-- Slice container -->
+            <g id="slices-container"></g>
+            
+            <!-- Simple colorful sprinkles -->
+            <g id="sprinkles-layer">
+                <!-- Slice 0 (top) sprinkles -->
+                <rect x="175" y="90" width="4" height="8" fill="#FF69B4" rx="2" transform="rotate(25 177 94)" data-slice="0"/>
+                <rect x="165" y="100" width="4" height="8" fill="#32CD32" rx="2" transform="rotate(-30 167 104)" data-slice="0"/>
+                
+                <!-- Slice 1 sprinkles -->
+                <rect x="220" y="115" width="4" height="8" fill="#FFD700" rx="2" transform="rotate(45 222 119)" data-slice="1"/>
+                <rect x="210" y="130" width="4" height="8" fill="#FF4500" rx="2" transform="rotate(-20 212 134)" data-slice="1"/>
+                
+                <!-- Slice 2 sprinkles -->
+                <rect x="250" y="170" width="4" height="8" fill="#9370DB" rx="2" transform="rotate(60 252 174)" data-slice="2"/>
+                <rect x="240" y="160" width="4" height="8" fill="#00CED1" rx="2" transform="rotate(-45 242 164)" data-slice="2"/>
+                
+                <!-- Slice 3 sprinkles -->
+                <rect x="245" y="210" width="4" height="8" fill="#FF1493" rx="2" transform="rotate(30 247 214)" data-slice="3"/>
+                <rect x="235" y="220" width="4" height="8" fill="#32CD32" rx="2" transform="rotate(-60 237 224)" data-slice="3"/>
+                
+                <!-- Slice 4 (bottom) sprinkles -->
+                <rect x="175" y="250" width="4" height="8" fill="#FFD700" rx="2" transform="rotate(75 177 254)" data-slice="4"/>
+                <rect x="185" y="240" width="4" height="8" fill="#FF69B4" rx="2" transform="rotate(-15 187 244)" data-slice="4"/>
+                
+                <!-- Slice 5 sprinkles -->
+                <rect x="135" y="235" width="4" height="8" fill="#FF4500" rx="2" transform="rotate(50 137 239)" data-slice="5"/>
+                <rect x="125" y="220" width="4" height="8" fill="#9370DB" rx="2" transform="rotate(-30 127 224)" data-slice="5"/>
+                
+                <!-- Slice 6 sprinkles -->
+                <rect x="100" y="175" width="4" height="8" fill="#FFD700" rx="2" transform="rotate(20 102 179)" data-slice="6"/>
+                <rect x="110" y="165" width="4" height="8" fill="#00CED1" rx="2" transform="rotate(65 112 169)" data-slice="6"/>
+                
+                <!-- Slice 7 sprinkles -->
+                <rect x="115" y="135" width="4" height="8" fill="#FF1493" rx="2" transform="rotate(-20 117 139)" data-slice="7"/>
+                <rect x="125" y="145" width="4" height="8" fill="#32CD32" rx="2" transform="rotate(40 127 149)" data-slice="7"/>
+                
+                <!-- Slice 8 sprinkles -->
+                <rect x="155" y="125" width="4" height="8" fill="#FF69B4" rx="2" transform="rotate(-50 157 129)" data-slice="8"/>
+                <rect x="145" y="140" width="4" height="8" fill="#FFD700" rx="2" transform="rotate(35 147 144)" data-slice="8"/>
+                
+                <!-- Slice 9 sprinkles -->
+                <rect x="195" y="135" width="4" height="8" fill="#FF4500" rx="2" transform="rotate(25 197 139)" data-slice="9"/>
+                <rect x="190" y="150" width="4" height="8" fill="#9370DB" rx="2" transform="rotate(-45 192 154)" data-slice="9"/>
+            </g>
+            
+            <!-- Cherries positioned for each slice -->
+            <g id="cherries-layer">
+                <use href="#cherry" x="175" y="75" />   <!-- Top slice -->
+                <use href="#cherry" x="230" y="105" />  <!-- Top-right -->
+                <use href="#cherry" x="260" y="175" />  <!-- Right -->
+                <use href="#cherry" x="230" y="245" />  <!-- Bottom-right -->
+                <use href="#cherry" x="175" y="275" />  <!-- Bottom -->
+                <use href="#cherry" x="120" y="245" />  <!-- Bottom-left -->
+                <use href="#cherry" x="90" y="175" />   <!-- Left -->
+                <use href="#cherry" x="120" y="105" />  <!-- Top-left -->
+                <use href="#cherry" x="200" y="130" />  <!-- Upper-right slice -->
+                <use href="#cherry" x="150" y="220" />  <!-- Lower-left slice -->
+            </g>
+        </svg>
+    </div>
+    
+    <div class="remaining-count" id="remaining-count">
+        Click on a slice to enjoy! 🍰
+    </div>
+    
+    <div class="message" id="thank-you-message">
+        Thank you for your wishes! Enjoy! 🎉
+    </div>
+
+    <script>
+        class DigitalCake {
+            constructor() {
+                this.totalSlices = 10;
+                this.takenSlices = this.loadTakenSlices();
+                this.slicesContainer = document.querySelector('#slices-container');
+                this.messageElement = document.getElementById('thank-you-message');
+                this.remainingCountElement = document.getElementById('remaining-count');
+                this.center = { x: 175, y: 175 };
+                this.radius = 140;
+                
+                this.createSlices();
+                this.updateRemainingCount();
+            }
+
+            loadTakenSlices() {
+                const saved = localStorage.getItem('takenCakeSlices');
+                return saved ? JSON.parse(saved) : [];
+            }
+
+            saveTakenSlices() {
+                localStorage.setItem('takenCakeSlices', JSON.stringify(this.takenSlices));
+            }
+
+            createSlices() {
+                // Clear existing slices
+                this.slicesContainer.innerHTML = '';
+                
+                const sliceAngle = (2 * Math.PI) / this.totalSlices;
+                
+                for (let i = 0; i < this.totalSlices; i++) {
+                    const startAngle = i * sliceAngle - Math.PI / 2; // Start from top
+                    const endAngle = (i + 1) * sliceAngle - Math.PI / 2;
+                    const isTaken = this.takenSlices.includes(i);
+                    
+                    // Calculate slice path
+                    const startX = this.center.x + this.radius * Math.cos(startAngle);
+                    const startY = this.center.y + this.radius * Math.sin(startAngle);
+                    const endX = this.center.x + this.radius * Math.cos(endAngle);
+                    const endY = this.center.y + this.radius * Math.sin(endAngle);
+                    
+                    const largeArcFlag = sliceAngle > Math.PI ? 1 : 0;
+                    
+                    const pathData = [
+                        `M ${this.center.x} ${this.center.y}`,
+                        `L ${startX} ${startY}`,
+                        `A ${this.radius} ${this.radius} 0 ${largeArcFlag} 1 ${endX} ${endY}`,
+                        'Z'
+                    ].join(' ');
+                    
+                    // Create slice element
+                    const slice = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    slice.setAttribute('d', pathData);
+                    slice.setAttribute('class', isTaken ? 'cake-slice taken' : 'cake-slice available');
+                    slice.dataset.sliceIndex = i;
+                    
+                    if (!isTaken) {
+                        slice.addEventListener('click', () => this.takeSlice(i));
+                    }
+                    
+                    this.slicesContainer.appendChild(slice);
+                }
+                
+                // Update cherry visibility based on taken slices
+                this.updateCherryVisibility();
+            }
+
+            updateCherryVisibility() {
+                const cherries = document.querySelectorAll('#cherries-layer use');
+                cherries.forEach((cherry, index) => {
+                    if (this.takenSlices.includes(index)) {
+                        cherry.style.display = 'none';
+                    } else {
+                        cherry.style.display = 'block';
+                    }
+                });
+                
+                // Also hide sprinkles for taken slices
+                this.updateSprinkleVisibility();
+            }
+
+            updateSprinkleVisibility() {
+                const sprinkles = document.querySelectorAll('#sprinkles-layer rect[data-slice]');
+                sprinkles.forEach((sprinkle) => {
+                    const sliceIndex = parseInt(sprinkle.getAttribute('data-slice'));
+                    if (this.takenSlices.includes(sliceIndex)) {
+                        sprinkle.style.display = 'none';
+                    } else {
+                        sprinkle.style.display = 'block';
+                    }
+                });
+            }
+
+            takeSlice(sliceIndex) {
+                if (this.takenSlices.includes(sliceIndex)) return;
+                
+                // Add to taken slices
+                this.takenSlices.push(sliceIndex);
+                this.saveTakenSlices();
+                
+                // Show thank you message
+                this.showThankYouMessage();
+                
+                // Recreate slices to reflect the change
+                this.createSlices();
+                
+                // Update remaining count
+                this.updateRemainingCount();
+            }
+
+            showThankYouMessage() {
+                this.messageElement.classList.add('show');
+                setTimeout(() => {
+                    this.messageElement.classList.remove('show');
+                }, 3000);
+            }
+
+            updateRemainingCount() {
+                const remaining = this.totalSlices - this.takenSlices.length;
+                if (remaining === 0) {
+                    this.remainingCountElement.textContent = 'All slices have been enjoyed! 🎉';
+                } else if (remaining === 1) {
+                    this.remainingCountElement.textContent = `Only 1 slice left! 🍰`;
+                } else {
+                    this.remainingCountElement.textContent = `${remaining} slices remaining! Click to enjoy! 🍰`;
+                }
+            }
+
+            // Method to reset the cake (for testing purposes)
+            resetCake() {
+                this.takenSlices = [];
+                this.saveTakenSlices();
+                this.createSlices();
+                this.updateRemainingCount();
+            }
+        }
+
+        // Initialize the cake when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.cake = new DigitalCake();
+        });
+
+        // Optional: Add a way to reset the cake (Ctrl+R)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'r' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                window.cake.resetCake();
+            }
+        });
+    </script>
+</body>
+</html>
